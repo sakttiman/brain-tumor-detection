@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BrainScan AI{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="/static/css/custom.css" />
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }</script>
+</head>
+<body class="font-sans h-full flex">
+
+  <!-- Sidebar -->
+  <aside class="w-64 min-h-screen bg-slate-900 flex flex-col flex-shrink-0 fixed left-0 top-0 bottom-0 z-30">
+    <!-- Logo -->
+    <div class="flex items-center space-x-3 px-6 py-5 border-b border-slate-700">
+      <div class="w-9 h-9 bg-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+        </svg>
+      </div>
+      <span class="text-white font-bold text-lg leading-tight">BrainScan AI</span>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      {% block sidebar_nav %}{% endblock %}
+    </nav>
+
+    <!-- User info -->
+    <div class="px-4 py-4 border-t border-slate-700">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+          {{ user_initial | default('?') }}
+        </div>
+        <div class="min-w-0">
+          <p class="text-slate-200 text-sm font-medium truncate">{{ user_name | default('User') }}</p>
+          <p class="text-slate-400 text-xs truncate">{{ user_role | default('') | capitalize }}</p>
+        </div>
+        <a href="/auth/logout" class="ml-auto text-slate-400 hover:text-white transition-colors" title="Logout">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="ml-64 flex-1 min-h-screen flex flex-col">
+    <!-- Top bar -->
+    <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between sticky top-0 z-20">
+      <div>
+        <h1 class="text-xl font-semibold text-slate-800">{% block page_title %}{% endblock %}</h1>
+        <p class="text-sm text-slate-500 mt-0.5">{% block page_subtitle %}{% endblock %}</p>
+      </div>
+      <div class="flex items-center space-x-3">
+        {% block header_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <!-- Page body -->
+    <main class="flex-1 px-8 py-6">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

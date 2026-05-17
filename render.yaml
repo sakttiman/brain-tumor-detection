@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: brainscan-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free                  # upgrade to starter ($7/mo) for always-on
+    healthCheckPath: /login
+    envVars:
+      - key: MONGODB_URL
+        sync: false             # set manually in Render dashboard (keeps secret out of git)
+      - key: DB_NAME
+        value: brain_tumor_db
+      - key: SECRET_KEY
+        generateValue: true     # Render auto-generates a secure random value
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 1440
+      - key: MODEL_PATH
+        value: brain_tumor_detector.h5

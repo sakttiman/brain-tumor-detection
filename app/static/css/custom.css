@@ -1,0 +1,72 @@
+/* Custom styles to complement Tailwind */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Focus ring */
+input:focus, select:focus, textarea:focus, button:focus {
+  outline: none;
+}
+
+/* Transition defaults */
+a, button {
+  transition: all 0.15s ease;
+}
+
+/* Animate spin */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* File drag-and-drop */
+.drop-active {
+  border-color: #3b82f6;
+  background-color: #eff6ff;
+}
+
+/* Probability bar animation */
+.prob-bar {
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Card hover */
+.result-card:hover {
+  transform: translateY(-1px);
+}
+
+/* Custom alert */
+.alert-enter {
+  animation: fadeSlideIn 0.2s ease-out;
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Image preview border */
+.img-preview {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Table row hover */
+tbody tr:hover {
+  background-color: #f8fafc;
+}

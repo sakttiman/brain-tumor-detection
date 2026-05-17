@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # Hot-reload: mount code in dev (comment out for production)
+      - ./app:/app/app
+    restart: unless-stopped

@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% set user_name = doctor.name %}
+{% set user_initial = doctor.name[0] | upper %}
+{% set user_role = "doctor" %}
+
+{% block title %}Dashboard — BrainScan AI{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, Dr. {{ doctor.name }}{% endblock %}
+
+{% block header_actions %}
+<button onclick="document.getElementById('newDoctorModal').classList.remove('hidden')"
+  class="inline-flex items-center space-x-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+  </svg>
+  <span>Add Doctor</span>
+</button>
+<button onclick="document.getElementById('newPatientModal').classList.remove('hidden')"
+  class="inline-flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+  </svg>
+  <span>New Patient</span>
+</button>
+{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/doctor/dashboard"
+   class="flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-slate-800 text-white text-sm font-medium">
+  <svg class="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+  </svg>
+  <span>Dashboard</span>
+</a>
+<a href="/doctor/patients"
+   class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white text-sm transition-colors">
+  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+  </svg>
+  <span>Patients</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Stats cards -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-slate-500 text-sm">Total Patients</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ total_patients }}</p>
+      </div>
+      <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-slate-500 text-sm">Total Tests</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ total_tests }}</p>
+      </div>
+      <div class="w-12 h-12 bg-violet-50 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-violet-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-slate-500 text-sm">Positive Detections</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ positive }}</p>
+      </div>
+      <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent patients -->
+<div class="bg-white rounded-xl border border-slate-200">
+  <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+    <h2 class="font-semibold text-slate-800">Recent Patients</h2>
+    <a href="/doctor/patients" class="text-blue-600 hover:text-blue-700 text-sm font-medium">View all →</a>
+  </div>
+  {% if recent_patients %}
+  <div class="divide-y divide-slate-100">
+    {% for p in recent_patients %}
+    <div class="flex items-center justify-between px-6 py-3.5 hover:bg-slate-50 transition-colors">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold flex-shrink-0">
+          {{ p.name[0] | upper }}
+        </div>
+        <div>
+          <p class="text-sm font-medium text-slate-800">{{ p.name }}</p>
+          <p class="text-xs text-slate-500">{{ p.mobile }}</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        {% if p.last_test %}
+          {% if p.last_test.has_tumor %}
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Tumor</span>
+          {% else %}
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Clear</span>
+          {% endif %}
+        {% else %}
+          <span class="text-xs text-slate-400">No tests</span>
+        {% endif %}
+        <div class="flex space-x-1.5">
+          <a href="/doctor/test/{{ p._id }}"
+            class="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+            New Test
+          </a>
+          <a href="/doctor/patient/{{ p._id }}"
+            class="inline-flex items-center px-3 py-1 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+            View
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-12 text-slate-400">
+    <svg class="w-10 h-10 mx-auto mb-3 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+    </svg>
+    <p class="text-sm font-medium">No patients yet</p>
+    <p class="text-xs mt-1">Click "New Patient" to add your first patient</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- New Patient Modal -->
+<div id="newPatientModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" x-data="patientModal()">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md" @click.away="document.getElementById('newPatientModal').classList.add('hidden')">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <h3 class="font-semibold text-slate-800">Add New Patient</h3>
+      <button onclick="document.getElementById('newPatientModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form @submit.prevent="createPatient" class="px-6 py-5 space-y-4">
+      <div x-show="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-lg text-sm" x-text="error"></div>
+      <div x-show="success" class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-2.5 rounded-lg text-sm" x-text="success"></div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
+          <input x-model="form.name" type="text" placeholder="John Doe"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-slate-700 mb-1">Mobile Number *</label>
+          <input x-model="form.mobile" type="tel" placeholder="9876543210"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-slate-700 mb-1">Password *</label>
+          <input x-model="form.password" type="password" placeholder="Set a password for the patient"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Age</label>
+          <input x-model="form.age" type="number" placeholder="45" min="1" max="120"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Gender</label>
+          <select x-model="form.gender"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex space-x-3 pt-2">
+        <button type="button" onclick="document.getElementById('newPatientModal').classList.add('hidden')"
+          class="flex-1 px-4 py-2 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
+          Cancel
+        </button>
+        <button type="submit" :disabled="loading"
+          class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center space-x-2">
+          <svg x-show="loading" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span x-text="loading ? 'Saving…' : 'Add Patient'"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Add Doctor Modal -->
+<div id="newDoctorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" x-data="doctorModal()">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <h3 class="font-semibold text-slate-800">Add New Doctor</h3>
+      <button onclick="document.getElementById('newDoctorModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <form @submit.prevent="createDoctor" class="px-6 py-5 space-y-4">
+      <div x-show="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-lg text-sm" x-text="error"></div>
+      <div x-show="success" class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-2.5 rounded-lg text-sm" x-text="success"></div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
+        <input x-model="form.name" type="text" placeholder="Dr. Jane Smith"
+          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Email *</label>
+        <input x-model="form.email" type="email" placeholder="doctor@hospital.com"
+          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Password *</label>
+        <input x-model="form.password" type="password" placeholder="Set a strong password"
+          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+      </div>
+      <div class="flex space-x-3 pt-2">
+        <button type="button" onclick="document.getElementById('newDoctorModal').classList.add('hidden')"
+          class="flex-1 px-4 py-2 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50">Cancel</button>
+        <button type="submit" :disabled="loading"
+          class="flex-1 px-4 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-white text-sm font-semibold rounded-lg flex items-center justify-center space-x-2">
+          <svg x-show="loading" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span x-text="loading ? 'Creating…' : 'Create Doctor'"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function doctorModal() {
+  return {
+    form: { name: '', email: '', password: '' },
+    error: '', success: '', loading: false,
+    async createDoctor() {
+      this.error = ''; this.success = '';
+      if (!this.form.name || !this.form.email || !this.form.password) { this.error = 'All fields required'; return; }
+      this.loading = true;
+      try {
+        const res = await fetch('/doctor/create-doctor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.form),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          this.success = 'Doctor account created!';
+          this.form = { name: '', email: '', password: '' };
+          setTimeout(() => { document.getElementById('newDoctorModal').classList.add('hidden'); }, 1500);
+        } else { this.error = data.detail || 'Failed'; }
+      } catch { this.error = 'Network error'; }
+      finally { this.loading = false; }
+    }
+  };
+}
+
+function patientModal() {
+  return {
+    form: { name: '', mobile: '', password: '', age: '', gender: '' },
+    error: '', success: '', loading: false,
+    async createPatient() {
+      this.error = ''; this.success = '';
+      if (!this.form.name || !this.form.mobile || !this.form.password) {
+        this.error = 'Name, mobile, and password are required'; return;
+      }
+      this.loading = true;
+      try {
+        const body = { ...this.form };
+        if (body.age) body.age = parseInt(body.age);
+        else delete body.age;
+        if (!body.gender) delete body.gender;
+
+        const res = await fetch('/doctor/patients/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          this.success = 'Patient added successfully!';
+          this.form = { name: '', mobile: '', password: '', age: '', gender: '' };
+          setTimeout(() => { window.location.reload(); }, 1200);
+        } else {
+          this.error = data.detail || 'Failed to create patient';
+        }
+      } catch { this.error = 'Network error'; }
+      finally { this.loading = false; }
+    }
+  };
+}
+</script>
+{% endblock %}

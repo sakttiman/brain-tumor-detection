@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% set user_name = doctor.name %}
+{% set user_initial = doctor.name[0] | upper %}
+{% set user_role = "doctor" %}
+
+{% block title %}{{ patient.name }} — BrainScan AI{% endblock %}
+{% block page_title %}{{ patient.name }}{% endblock %}
+{% block page_subtitle %}Patient details & test history{% endblock %}
+
+{% block header_actions %}
+<a href="/doctor/test/{{ patient._id }}"
+  class="inline-flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+  </svg>
+  <span>New Test</span>
+</a>
+{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/doctor/dashboard" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white text-sm transition-colors">
+  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+  <span>Dashboard</span>
+</a>
+<a href="/doctor/patients" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white text-sm transition-colors">
+  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+  <span>Patients</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Patient info card -->
+<div class="bg-white rounded-xl border border-slate-200 p-6 mb-6 flex items-center space-x-5">
+  <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl font-bold flex-shrink-0">
+    {{ patient.name[0] | upper }}
+  </div>
+  <div class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div>
+      <p class="text-xs text-slate-500 uppercase tracking-wide font-medium">Name</p>
+      <p class="text-slate-800 font-semibold mt-0.5">{{ patient.name }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-slate-500 uppercase tracking-wide font-medium">Mobile</p>
+      <p class="text-slate-800 mt-0.5">{{ patient.mobile }}</p>
+    </div>
+    {% if patient.age %}
+    <div>
+      <p class="text-xs text-slate-500 uppercase tracking-wide font-medium">Age</p>
+      <p class="text-slate-800 mt-0.5">{{ patient.age }}</p>
+    </div>
+    {% endif %}
+    {% if patient.gender %}
+    <div>
+      <p class="text-xs text-slate-500 uppercase tracking-wide font-medium">Gender</p>
+      <p class="text-slate-800 mt-0.5">{{ patient.gender }}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Test history -->
+<div class="bg-white rounded-xl border border-slate-200">
+  <div class="px-6 py-4 border-b border-slate-100">
+    <h2 class="font-semibold text-slate-800">Test History <span class="text-slate-400 font-normal">({{ tests | length }})</span></h2>
+  </div>
+  {% if tests %}
+  <div class="divide-y divide-slate-100">
+    {% for t in tests %}
+    <div class="flex items-center justify-between px-6 py-4">
+      <div class="flex items-center space-x-4">
+        {% if t.has_tumor %}
+        <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
+          <svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+        </div>
+        {% else %}
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
+          <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        {% endif %}
+        <div>
+          <p class="font-medium text-slate-800">{{ t.prediction }}</p>
+          <p class="text-sm text-slate-500">{{ t.image_filename }} · Confidence {{ t.confidence }}%</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-sm text-slate-500">{{ t.created_at.strftime('%d %b %Y') if t.created_at else '—' }}</p>
+        <p class="text-xs text-slate-400">{{ "%.1f" | format(t.probability * 100) }}% probability</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-12 text-slate-400">
+    <p class="text-sm">No tests yet for this patient.</p>
+    <a href="/doctor/test/{{ patient._id }}" class="mt-3 inline-block text-sm text-blue-600 hover:underline">Run first test →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

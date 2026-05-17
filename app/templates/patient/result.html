@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% set user_name = patient.name %}
+{% set user_initial = patient.name[0] | upper %}
+{% set user_role = "patient" %}
+
+{% block title %}Test Result — BrainScan AI{% endblock %}
+{% block page_title %}Test Result{% endblock %}
+{% block page_subtitle %}{{ test.created_at.strftime('%A, %d %B %Y') if test.created_at else '' }}{% endblock %}
+
+{% block header_actions %}
+<a href="/patient/dashboard" class="inline-flex items-center space-x-2 text-slate-600 hover:text-slate-800 text-sm font-medium px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+  ← Back to Results
+</a>
+{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/patient/dashboard" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white text-sm transition-colors">
+  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+  </svg>
+  <span>My Results</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+
+  <!-- Verdict card -->
+  <div class="rounded-xl p-6 mb-6 {{ 'bg-red-50 border border-red-200' if test.has_tumor else 'bg-emerald-50 border border-emerald-200' }}">
+    <div class="flex items-center space-x-4">
+      <div class="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 {{ 'bg-red-100' if test.has_tumor else 'bg-emerald-100' }}">
+        {% if test.has_tumor %}
+        <svg class="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+        {% else %}
+        <svg class="w-8 h-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        {% endif %}
+      </div>
+      <div>
+        <p class="text-2xl font-bold {{ 'text-red-700' if test.has_tumor else 'text-emerald-700' }}">
+          {{ test.prediction }}
+        </p>
+        <p class="mt-1 {{ 'text-red-600' if test.has_tumor else 'text-emerald-600' }}">
+          AI Confidence: <strong>{{ test.confidence }}%</strong>
+        </p>
+        {% if test.has_tumor %}
+        <p class="text-red-600 text-sm mt-2">Please consult your doctor immediately for further evaluation.</p>
+        {% else %}
+        <p class="text-emerald-600 text-sm mt-2">No tumor indicators detected in this scan. Continue routine check-ups.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats grid -->
+  <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+      <p class="text-xs text-slate-500 uppercase tracking-wide font-medium mb-1">Probability</p>
+      <p class="text-2xl font-bold text-slate-900">{{ "%.1f" | format(test.probability * 100) }}%</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+      <p class="text-xs text-slate-500 uppercase tracking-wide font-medium mb-1">Confidence</p>
+      <p class="text-2xl font-bold text-slate-900">{{ test.confidence }}%</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+      <p class="text-xs text-slate-500 uppercase tracking-wide font-medium mb-1">Date</p>
+      <p class="text-sm font-bold text-slate-900">{{ test.created_at.strftime('%d %b %Y') if test.created_at else '—' }}</p>
+    </div>
+  </div>
+
+  <!-- Probability bar -->
+  <div class="bg-white rounded-xl border border-slate-200 p-5 mb-6">
+    <p class="text-sm font-semibold text-slate-700 mb-3">Tumor Probability Gauge</p>
+    <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+      <span>0% (No Tumor)</span>
+      <span>50% Threshold</span>
+      <span>100% (Tumor)</span>
+    </div>
+    <div class="h-5 bg-slate-100 rounded-full overflow-hidden relative">
+      <div class="h-full rounded-full {{ 'bg-red-500' if test.has_tumor else 'bg-emerald-500' }} transition-all"
+        style="width: {{ (test.probability * 100) | round(1) }}%"></div>
+      <div class="absolute top-0 bottom-0 w-0.5 bg-slate-400" style="left: 50%"></div>
+    </div>
+    <p class="text-center text-sm text-slate-600 mt-2 font-medium">{{ "%.1f" | format(test.probability * 100) }}%</p>
+  </div>
+
+  <!-- Images -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    {% if test.original_image %}
+    <div class="bg-white rounded-xl border border-slate-200 p-4">
+      <p class="text-sm font-semibold text-slate-700 mb-3">Original Scan</p>
+      <img src="data:image/jpeg;base64,{{ test.original_image }}"
+        class="w-full rounded-lg object-contain max-h-56 bg-slate-50" />
+    </div>
+    {% endif %}
+    {% if test.annotated_image %}
+    <div class="bg-white rounded-xl border border-slate-200 p-4">
+      <p class="text-sm font-semibold text-slate-700 mb-3">Annotated Analysis</p>
+      <img src="data:image/jpeg;base64,{{ test.annotated_image }}"
+        class="w-full rounded-lg object-contain max-h-56 bg-slate-50" />
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
